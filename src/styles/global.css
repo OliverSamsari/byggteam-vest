@@ -374,6 +374,10 @@
     text-wrap: balance;
     text-shadow: 0 0.1rem 2rem rgb(0 0 0 / 0.35);
   }
+  /* På store skjermer holdes overskriften litt nede, så den ikke tar hele bildet */
+  @media (min-width: 64rem) {
+    .hero-title { font-size: clamp(4.75rem, 6.6vw, 6.75rem); }
+  }
   .hero-body { display: grid; gap: clamp(1.75rem, 3vw, 2.5rem); margin-top: clamp(1.5rem, 3vw, 2.25rem); }
   .hero-lead { font-size: var(--type-lead); font-weight: 450; line-height: 1.45; max-width: 36rem; text-shadow: 0 0.05rem 1rem rgb(0 0 0 / 0.35); }
   .hero-bar-actions { display: grid; gap: 0.9rem; justify-items: start; }
