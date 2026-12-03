@@ -83,7 +83,7 @@ Alt på siden bygger på offentlige registre og firmaets egne Facebook-innlegg. 
 - Blåturen på jobbsiden: «til Voss, etter en uke med regn og mye vann i elva». Stemmer det?
 
 **Tekster som lover noe**
-- Overskriften på forsiden: «Bygget for dem som kommer etter oss.» (bygger på 1883-hilsenen)
+- Teksten øverst på forsiden: «Godt håndverk som varer i generasjoner» og «… solid håndverk med omtanke for detaljene siden 2013»
 - «Slik jobber vi» på forsiden og «Dette skjer etterpå» på befaringssiden
 - Spørsmål og svar på tjenestesidene (f.eks. hva som skjer når dere finner råte, om kunden kan bo i huset under bygging)
 - Lærlingsiden: at dere tar imot henvendelser direkte, og at lærekontrakten går via Opplæringskontoret for Nordhordland

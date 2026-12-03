@@ -25,7 +25,7 @@ Vintage-grepet er sepia på småbildene i tjenestelisten til de får fokus.
 
 Forsidens hero fyller skjermen med ett bilde om gangen: det nye, det gamle og håndverket. Ingen ramme og lite
 på flaten: overskrift, én setning, to knapper og en stille rad nederst som sier hva bildet er. Overskriften er
-«Bygget for dem som kommer etter oss.», hentet fra hilsenen taktekkeren la igjen i 1883. Headeren ligger
+«Godt håndverk som varer i generasjoner», valgt av kunden. Headeren ligger
 gjennomsiktig over heroen, glir bort når man scroller ned og kommer tilbake når man scroller opp.
 
 Bærende idé: **«Vi bygger nytt. Og tar vare på det gamle.»**
