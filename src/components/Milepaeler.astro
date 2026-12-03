@@ -1,0 +1,13 @@
+---
+// Historien i tre korte punkter: årstall og én linje. Innholdet ligger i src/data/historie.ts.
+import { historie } from '../data/historie';
+---
+
+<ol class="milepaeler">
+  {historie.map((m) => (
+    <li>
+      <h3 class="milepael-aar">{m.aar}</h3>
+      <p>{m.tittel}</p>
+    </li>
+  ))}
+</ol>

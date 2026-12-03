@@ -1,0 +1,220 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FactStrip from '../../components/FactStrip.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { typeInfo } from '../../data/taxonomy';
+import { hentProsjekter, stedslinje, prosjektbildeSizes, type Prosjekt } from '../../lib/innhold';
+
+export async function getStaticPaths() {
+  const projects = await hentProsjekter();
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, neste: projects.length > 1 ? projects[(i + 1) % projects.length] : undefined },
+  }));
+}
+
+interface Props {
+  project: Prosjekt;
+  neste?: Prosjekt;
+}
+const { project, neste } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const type = typeInfo[d.type];
+const sted = stedslinje(project);
+
+// Delebilde i riktig format (1200×630) i stedet for originalen
+const og = d.cover ? await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' }) : undefined;
+const sideTittel = !sted || d.title.includes(sted) ? d.title : `${d.title}, ${sted}`;
+const staaende = d.cover ? d.cover.height > d.cover.width : false;
+
+// Galleriet: hvert bilde beholder formatet sitt, og åpnes stort ved klikk
+const galleri = await Promise.all(
+  d.gallery.map(async (g) => ({
+    ...g,
+    forhold: g.src.width / g.src.height,
+    stor: await getImage({ src: g.src, width: Math.min(g.src.width, 1800) }),
+  })),
+);
+
+const facts = [
+  { label: 'Type', value: type.navn },
+  { label: 'Sted', value: [d.sted, d.kommune].filter((x, i, a) => x && a.indexOf(x) === i).join(', ') },
+  { label: 'År', value: d.year },
+  { label: 'Arbeid', value: d.arbeid },
+  { label: 'Størrelse', value: d.areal },
+  { label: 'Byggetid', value: d.byggetid },
+  { label: 'Entreprise', value: d.entreprise },
+  { label: 'Oppdragsgiver', value: d.oppdragsgiver },
+  { label: 'I samarbeid med', value: d.samarbeid.join(', ') },
+];
+---
+
+<BaseLayout title={sideTittel} description={d.summary} image={og?.src} imageAlt={d.coverAlt} overlayHeader>
+  {/* Vent med første visning til bildet er lest inn, så overgangen har noe å gli til */}
+  {d.cover && <link slot="head" rel="expect" href="#prosjektbilde" blocking="render" />}
+  <section class="prosjekt-hero kledning-mork">
+    <div class="container prosjekt-hero-inner">
+      <div class="prosjekt-hero-tekst">
+        <a class="prosjekt-tilbake" href="/prosjekter">Prosjekter</a>
+        <h1>{d.title}</h1>
+        <p class="prosjekt-ingress">{d.summary}</p>
+      </div>
+      {d.cover && (
+        <div
+          id="prosjektbilde"
+          class:list={['prosjekt-hero-bilde', { 'er-staaende': staaende }]}
+          style={`view-transition-name: p-${project.id}; view-transition-class: prosjektbilde;${d.coverFokus ? ` --fokus: ${d.coverFokus};` : ''}`}
+        >
+          <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[400, 800, 1200]} sizes={prosjektbildeSizes} loading="eager" fetchpriority="high" decoding="sync" />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prosjekt-kropp">
+      <FactStrip facts={facts} />
+      <div class="prose">
+        <Content />
+        {d.sitat && (
+          <blockquote class="quote">
+            <p>«{d.sitat.tekst}»</p>
+            <footer>{d.sitat.navn}</footer>
+          </blockquote>
+        )}
+        {d.presse.length > 0 && (
+          <>
+            <h2>Omtalt i</h2>
+            <ul class="press-list">
+              {d.presse.map((p) => (
+                <li>
+                  {p.url ? <a href={p.url} rel="noopener">{p.tittel ?? p.kilde}</a> : (p.tittel ?? p.kilde)}
+                  {p.tittel && `, ${p.kilde}`}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {d.forEtter && (
+    <section class="section section-tight" aria-labelledby="for-etter-tittel">
+      <div class="container">
+        <h2 id="for-etter-tittel" class="aside-title">Før og etter</h2>
+        <div class="sammenlign" data-sammenlign>
+          <Image class="sammenlign-etter" src={d.forEtter.etter} alt={d.forEtter.etterAlt} widths={[480, 828]} sizes="(min-width: 960px) 896px, 100vw" />
+          <Image class="sammenlign-for" src={d.forEtter.for} alt={d.forEtter.forAlt} widths={[480, 828]} sizes="(min-width: 960px) 896px, 100vw" />
+          <span class="sammenlign-merke">Før</span>
+          <span class="sammenlign-merke sammenlign-merke-etter">Etter</span>
+          <span class="sammenlign-handtak" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-6 6 6 6" /><path d="m15 6 6 6-6 6" /></svg>
+          </span>
+          <input type="range" min="0" max="100" value="50" aria-label="Dra for å sammenligne før og etter. Mot høyre viser mer av før-bildet." />
+        </div>
+      </div>
+    </section>
+  )}
+
+  {galleri.length > 0 && (
+    <section class="section section-tight" aria-label="Bilder fra prosjektet">
+      <ul class="container galleri">
+        {galleri.map((g, i) => (
+          <li style={`--forhold: ${g.forhold.toFixed(3)}`}>
+            <a href={g.stor.src} data-lysbilde={i}>
+              <Image src={g.src} alt={g.alt} widths={[400, 800, 1200]} sizes="(min-width: 768px) 50vw, 100vw" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <dialog class="lysbilde" aria-label="Bilde i stor visning">
+        <figure>
+          <img alt="" />
+          <figcaption></figcaption>
+        </figure>
+        <div class="lysbilde-knapper">
+          <button type="button" class="btn btn-secondary" data-forrige>Forrige</button>
+          <button type="button" class="btn btn-secondary" data-neste>Neste</button>
+          <form method="dialog"><button class="btn btn-primary">Lukk</button></form>
+        </div>
+      </dialog>
+    </section>
+  )}
+
+  <nav class="prosjekt-videre kledning-lys" aria-label="Flere prosjekter">
+    <div class="container prosjekt-videre-inner">
+      <div class="prosjekt-videre-lenker">
+        <a href="/prosjekter" class="text-link">Alle prosjekter</a>
+        <a href={`/tjenester/${type.tjeneste}`} class="text-link">Mer om {type.navn.toLowerCase()}</a>
+      </div>
+      {neste?.data.cover && (
+        <a class="prosjekt-neste" href={`/prosjekter/${neste.id}`} data-forhent={prosjektbildeSizes}>
+          <span class="prosjekt-neste-bilde" style={`view-transition-name: p-${neste.id}; view-transition-class: prosjektbilde`}>
+            <Image src={neste.data.cover} alt="" widths={[400, 800, 1200]} sizes="12rem" style={neste.data.coverFokus ? `object-position: ${neste.data.coverFokus}` : undefined} />
+          </span>
+          <span class="prosjekt-neste-tekst">
+            <span>Neste prosjekt</span>
+            <strong>{neste.data.title}</strong>
+          </span>
+        </a>
+      )}
+    </div>
+  </nav>
+
+  <CtaBanner title="Har du en lignende jobb?" type={d.type} />
+</BaseLayout>
+
+<script>
+  // Før og etter: glidebryteren flytter skillet mellom de to bildene
+  document.querySelectorAll<HTMLElement>('[data-sammenlign]').forEach((boks) => {
+    const bryter = boks.querySelector<HTMLInputElement>('input[type="range"]');
+    if (!bryter) return;
+    const sett = () => boks.style.setProperty('--pos', `${bryter.value}%`);
+    bryter.addEventListener('input', sett);
+    sett();
+  });
+
+  // Galleriet: klikk åpner bildet stort. Uten skript går lenken rett til bildefilen.
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lysbilde');
+  const lenker = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lysbilde]')];
+  if (dialog && lenker.length > 0 && typeof dialog.showModal === 'function') {
+    const bilde = dialog.querySelector('img')!;
+    const tekst = dialog.querySelector('figcaption')!;
+    const forrige = dialog.querySelector<HTMLButtonElement>('[data-forrige]')!;
+    const neste = dialog.querySelector<HTMLButtonElement>('[data-neste]')!;
+    let n = 0;
+
+    const vis = (i: number) => {
+      n = (i + lenker.length) % lenker.length;
+      const alt = lenker[n].querySelector('img')?.alt ?? '';
+      bilde.src = lenker[n].href;
+      bilde.alt = alt;
+      tekst.textContent = lenker.length > 1 ? `${alt} (${n + 1} av ${lenker.length})` : alt;
+    };
+
+    forrige.hidden = neste.hidden = lenker.length < 2;
+    lenker.forEach((lenke, i) =>
+      lenke.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        vis(i);
+        dialog.showModal();
+      }),
+    );
+    forrige.addEventListener('click', () => vis(n - 1));
+    neste.addEventListener('click', () => vis(n + 1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') vis(n - 1);
+      if (e.key === 'ArrowRight') vis(n + 1);
+    });
+    // Klikk utenfor bildet lukker
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => lenker[n].focus());
+  }
+</script>

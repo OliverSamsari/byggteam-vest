@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero, { type HeroBilde } from '../components/Hero.astro';
+import ServiceList from '../components/ServiceList.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import WorkshopStrip from '../components/WorkshopStrip.astro';
+import StoryBlock from '../components/StoryBlock.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Omtaler from '../components/Omtaler.astro';
+import Icon from '../components/Icon.astro';
+import verkstedVinduer from '../assets/bilder/verksted-vinduer-tork.jpg';
+import dekor from '../content/tjenester/bilder/restaurering-dekor.jpg';
+import { site, phoneHref, gjeldendeKapasitet } from '../data/site';
+import { hentProsjekter, hentTjenester } from '../lib/innhold';
+
+const tjenester = await hentTjenester();
+const prosjekter = await hentProsjekter();
+const utvalgte = prosjekter.filter((p) => p.data.featured).slice(0, 3);
+const kapasitet = gjeldendeKapasitet();
+
+// Bildene i heroen: det nye, det gamle og håndverket. Mangler et prosjekt, hoppes bildet over.
+const nytt = prosjekter.find((p) => p.id === 'enebolig-manger');
+const gammelt = prosjekter.find((p) => p.id === 'lygra-kyrkje');
+const heroBilder: HeroBilde[] = [
+  nytt?.data.cover && {
+    etikett: 'Nytt',
+    tittel: nytt.data.title,
+    href: `/prosjekter/${nytt.id}`,
+    image: nytt.data.cover,
+    alt: nytt.data.coverAlt ?? '',
+    fokus: '50% 45%',
+  },
+  gammelt?.data.cover && {
+    etikett: 'Gammelt',
+    tittel: gammelt.data.title,
+    href: `/prosjekter/${gammelt.id}`,
+    image: gammelt.data.cover,
+    alt: gammelt.data.coverAlt ?? '',
+    fokus: '55% 50%',
+  },
+  {
+    etikett: 'For hånd',
+    tittel: 'Gammel dekor males opp',
+    href: '/tjenester/restaurering',
+    image: dekor,
+    alt: 'En av våre håndverkere maler opp gammel dekor for hånd på verkstedet',
+    fokus: '50% 38%',
+  },
+].filter((b): b is HeroBilde => Boolean(b));
+const saebo = prosjekter.find((p) => p.id === 'saebo-kyrkje');
+---
+
+<BaseLayout overlayHeader>
+  <Hero bilder={heroBilder}>
+    <p class="hero-lead">Tømrere og byggmester på Frekhaug siden {site.founded}. Vi bygger nye hus og setter i stand gamle.</p>
+    <div class="hero-bar-actions">
+      <div class="cta-actions">
+        <a href="/befaring" class="btn btn-primary">Be om befaring</a>
+        <a href={phoneHref} class="btn btn-secondary"><Icon name="phone" />Ring {site.phone}</a>
+      </div>
+      {kapasitet && <p class="capacity-note">Neste ledige befaring: {kapasitet}</p>}
+    </div>
+  </Hero>
+
+  <section class="section" aria-labelledby="tjenester-tittel">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="tjenester-tittel">Hva skal du bygge?</h2>
+        <a href="/tjenester" class="text-link">Alle tjenester</a>
+      </div>
+      <ServiceList services={tjenester} />
+    </div>
+  </section>
+
+  {utvalgte.length > 0 && (
+    <section class="section section-alt" aria-labelledby="prosjekter-tittel">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="prosjekter-tittel">Noen av prosjektene våre</h2>
+          <a href="/prosjekter" class="text-link">Se alle prosjekter</a>
+        </div>
+        <div class="grid-projects grid-projects-featured">
+          {utvalgte.map((p, i) => <ProjectCard project={p} large={i === 0} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <WorkshopStrip image={verkstedVinduer} alt="Nymalte vindusrammer henger til tørk i rekke under taket på verkstedet" />
+
+  <section class="section section-story kledning-lys" aria-label="Hilsen fra 1883">
+    <div class="container">
+      <StoryBlock href={saebo ? `/prosjekter/${saebo.id}` : undefined} />
+    </div>
+  </section>
+
+  <Omtaler />
+
+  <section class="section job-line" aria-labelledby="jobb-tittel">
+    <div class="container job-teaser">
+      <h2 id="jobb-tittel">Er du tømrer, eller vil du bli det?</h2>
+      <div class="cta-actions">
+        <a href="/jobb" class="btn btn-secondary">Jobb hos oss</a>
+        <a href="/jobb/laerling" class="btn btn-secondary">For lærlinger</a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>

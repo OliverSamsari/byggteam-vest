@@ -1,0 +1,145 @@
+---
+// Skjema for befaring. Fungerer som ett vanlig skjema uten JavaScript;
+// med JavaScript vises ett steg om gangen (se src/scripts/skjema.ts).
+import { site, emailHref } from '../data/site';
+import { prosjekttyper, typeInfo } from '../data/taxonomy';
+import FileField from './FileField.astro';
+import FormNotice from './FormNotice.astro';
+
+const endpoint = site.forms.befaring.endpoint;
+const koblet = endpoint !== '';
+const typer = [...prosjekttyper.map((t) => ({ value: t, label: typeInfo[t].navn })), { value: 'annet', label: 'Noe annet' }];
+const tidspunkt = ['Så snart som mulig', 'I løpet av noen måneder', 'Senere, vi planlegger ennå', 'Vet ikke ennå'];
+const takk = new URL('/befaring/takk', Astro.site ?? site.url).href;
+---
+
+<form
+  class="form"
+  method="post"
+  action={koblet ? endpoint : `${emailHref}?subject=${encodeURIComponent('Forespørsel om befaring')}`}
+  enctype={koblet ? 'multipart/form-data' : 'text/plain'}
+  data-form="befaring"
+  data-endpoint={endpoint}
+  data-phone={site.phone}
+  data-email={site.email}
+  data-success="/befaring/takk"
+  novalidate
+>
+  {!koblet && <FormNotice vedlegg="Bilder legger du ved i e-posten." />}
+
+  <ol class="form-progress" data-progress hidden aria-hidden="true">
+    <li></li><li></li><li></li><li></li>
+  </ol>
+
+  <fieldset class="form-step" data-step>
+    <legend><span data-step-label>Steg 1 av 4</span>Hva skal bygges?</legend>
+    <div class="field">
+      <p class="field-label" id="type-label">Velg det som ligner mest</p>
+      <div class="choices choices-2" role="radiogroup" aria-labelledby="type-label" aria-describedby="type-error">
+        {typer.map((t) => (
+          <label class="choice">
+            <input type="radio" name="Type arbeid" value={t.label} data-type={t.value} required />
+            {t.label}
+          </label>
+        ))}
+      </div>
+      <p class="field-error" id="type-error" role="alert"></p>
+    </div>
+    <div class="field">
+      <label for="beskrivelse">Fortell kort om jobben</label>
+      <p class="field-hint" id="beskrivelse-hint">Noen setninger holder. Hva er utgangspunktet, og hva ønsker du deg?</p>
+      <textarea id="beskrivelse" name="Beskrivelse" rows="5" required aria-describedby="beskrivelse-hint beskrivelse-error"></textarea>
+      <p class="field-error" id="beskrivelse-error" role="alert"></p>
+    </div>
+  </fieldset>
+
+  <fieldset class="form-step" data-step>
+    <legend><span data-step-label>Steg 2 av 4</span>Hvor og når?</legend>
+    <div class="field">
+      <label for="sted">Hvor ligger bygget eller tomten?</label>
+      <p class="field-hint" id="sted-hint">Adresse eller sted, for eksempel «Knarvik».</p>
+      <input id="sted" name="Sted" type="text" autocomplete="street-address" required aria-describedby="sted-hint sted-error" />
+      <p class="field-error" id="sted-error" role="alert"></p>
+    </div>
+    <div class="field">
+      <p class="field-label" id="naar-label">Når ønsker du å komme i gang? <span class="optional">(valgfritt)</span></p>
+      <div class="choices choices-2" role="radiogroup" aria-labelledby="naar-label">
+        {tidspunkt.map((t) => (
+          <label class="choice">
+            <input type="radio" name="Oppstart" value={t} />
+            {t}
+          </label>
+        ))}
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="form-step" data-step>
+    <legend><span data-step-label>Steg 3 av 4</span>Har du bilder?</legend>
+    {koblet ? (
+      <FileField
+        id="bilder"
+        name="Bilder"
+        label="Legg ved bilder"
+        hint="Opptil 5 bilder. Mobilbilder er fine."
+        accept="image/*"
+        multiple
+        maxFiles={5}
+        maxMb={8}
+        maxTotalMb={15}
+      />
+    ) : (
+      <p>Du kan hoppe over dette steget. Vil du sende bilder, legger du dem ved i e-posten som åpnes når du sender skjemaet.</p>
+    )}
+    <div class="tips">
+      <strong>Dette hjelper oss mest</strong>
+      <ul>
+        <li>Hele bygget sett utenfra</li>
+        <li>Stedet jobben gjelder, på litt avstand og tett på</li>
+        <li>Tegninger eller skisser, hvis du har det</li>
+      </ul>
+    </div>
+  </fieldset>
+
+  <fieldset class="form-step" data-step>
+    <legend><span data-step-label>Steg 4 av 4</span>Hvordan når vi deg?</legend>
+    <div class="field-row">
+      <div class="field">
+        <label for="navn">Navn</label>
+        <input id="navn" name="Navn" type="text" autocomplete="name" required aria-describedby="navn-error" />
+        <p class="field-error" id="navn-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="telefon">Telefon</label>
+        <input id="telefon" name="Telefon" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="telefon-error" />
+        <p class="field-error" id="telefon-error" role="alert"></p>
+      </div>
+    </div>
+    <div class="field">
+      <label for="epost">E-post <span class="optional">(valgfritt)</span></label>
+      <input id="epost" name="E-post" type="email" autocomplete="email" aria-describedby="epost-error" />
+      <p class="field-error" id="epost-error" role="alert"></p>
+    </div>
+    {koblet && (
+      <div class="hp" aria-hidden="true">
+        <label for="nettside">Ikke fyll ut dette feltet</label>
+        <input id="nettside" name="nettside" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+    )}
+    {koblet && <input type="hidden" name="_redirect" value={takk} />}
+    <p class="form-note">
+      Vi bruker opplysningene bare til å svare deg. Les <a href="/personvern">personvernerklæringen</a>.
+    </p>
+    <p class="form-status" data-status role="status"></p>
+  </fieldset>
+
+  <div class="form-nav">
+    <button type="button" class="btn btn-secondary" data-prev hidden>Tilbake</button>
+    <button type="button" class="btn btn-primary" data-next hidden>Neste</button>
+    <button type="submit" class="btn btn-primary" data-submit>Be om befaring</button>
+  </div>
+</form>
+
+<script>
+  import '../scripts/skjema.ts';
+</script>

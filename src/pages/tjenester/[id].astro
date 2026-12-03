@@ -1,0 +1,99 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import StoryBlock from '../../components/StoryBlock.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { site } from '../../data/site';
+import { hentProsjekter } from '../../lib/innhold';
+
+export async function getStaticPaths() {
+  const services = await getCollection('tjenester');
+  return services.map((service) => ({ params: { id: service.id }, props: { service } }));
+}
+
+interface Props {
+  service: CollectionEntry<'tjenester'>;
+}
+const { service } = Astro.props;
+const { title, summary, type, inkluderer, faq, cover, coverAlt, coverFokus, gallery } = service.data;
+const { Content } = await render(service);
+const alle = await hentProsjekter(type);
+const prosjekter = alle.slice(0, 3);
+const saebo = alle.find((p) => p.id === 'saebo-kyrkje');
+---
+
+<BaseLayout title={`${title} i ${site.serviceArea}`} description={summary}>
+  <PageHeader title={title} lead={summary} crumbs={[{ label: 'Tjenester', href: '/tjenester' }]}>
+    <a href={`/befaring?type=${type}`} class="btn btn-primary">Be om befaring</a>
+  </PageHeader>
+
+  {cover && (
+    <div class="container project-cover" style={coverFokus ? `--fokus: ${coverFokus}` : undefined}>
+      <Image src={cover} alt={coverAlt ?? ''} widths={[800, 1200, 1600]} sizes="(min-width: 1216px) 1136px, 100vw" loading="eager" />
+    </div>
+  )}
+
+  <section class="section">
+    <div class="container two-col-even">
+      <div class="prose">
+        <Content />
+      </div>
+      {inkluderer.length > 0 && (
+        <aside aria-labelledby="inkluderer-tittel">
+          <h2 id="inkluderer-tittel" class="aside-title">Dette gjør vi</h2>
+          <ul class="checklist">
+            {inkluderer.map((punkt) => <li>{punkt}</li>)}
+          </ul>
+        </aside>
+      )}
+    </div>
+  </section>
+
+  {gallery.length > 0 && (
+    <section class="section section-tight" aria-label="Bilder">
+      <div class="container grid-gallery">
+        {gallery.map((img) => <Image src={img.src} alt={img.alt} widths={[400, 800, 1200]} sizes="(min-width: 768px) 50vw, 100vw" />)}
+      </div>
+    </section>
+  )}
+
+  {service.id === 'restaurering' && (
+    <section class="section section-alt" aria-label="Hilsen fra 1883">
+      <div class="container">
+        <StoryBlock href={saebo ? `/prosjekter/${saebo.id}` : undefined} />
+      </div>
+    </section>
+  )}
+
+  {prosjekter.length > 0 && (
+    <section class="section" aria-labelledby="prosjekter-tittel">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="prosjekter-tittel">Jobber vi har gjort</h2>
+          <a href={`/prosjekter?type=${type}`} class="text-link">Se flere prosjekter</a>
+        </div>
+        <div class="grid-projects">
+          {prosjekter.map((p) => <ProjectCard project={p} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {faq.length > 0 && (
+    <section class="section section-alt" aria-labelledby="faq-tittel">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="faq-tittel">Vanlige spørsmål</h2>
+        </div>
+        <Faq items={faq} />
+      </div>
+    </section>
+  )}
+
+  <CtaBanner title="Skal vi ta en titt?" type={type} />
+</BaseLayout>

@@ -1,0 +1,108 @@
+/* Design Tokens - Auto-generated */
+/* Do not edit directly - modify tokens.json instead */
+
+/* === PRIMITIVES === */
+:root {
+  --primitive-color-koks-700: #2E2E31;
+  --primitive-color-koks-800: #222224;
+  --primitive-color-koks-900: #18181A;
+  --primitive-color-oker-400: #E2B84F;
+  --primitive-color-oker-500: #D4A12A;
+  --primitive-color-kalk-50: #F8F7F3;
+  --primitive-color-kalk-100: #F1EFEA;
+  --primitive-color-kalk-300: #DAD6CD;
+  --primitive-color-kalk-600: #5C5852;
+  --primitive-color-rust-700: #B42318;
+  --primitive-color-hvit: #FFFFFF;
+  --primitive-font-archivo: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --primitive-font-schibsted: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --primitive-size-14: 0.875rem;
+  --primitive-size-16: 1rem;
+  --primitive-size-18: 1.125rem;
+  --primitive-size-21: 1.3125rem;
+  --primitive-size-24: 1.5rem;
+  --primitive-size-36: 2.25rem;
+  --primitive-size-48: 3rem;
+  --primitive-size-72: 4.5rem;
+  --primitive-size-96: 6rem;
+  --primitive-space-1: 0.25rem;
+  --primitive-space-2: 0.5rem;
+  --primitive-space-4: 1rem;
+  --primitive-space-6: 1.5rem;
+  --primitive-space-8: 2rem;
+  --primitive-space-12: 3rem;
+  --primitive-space-16: 4rem;
+  --primitive-space-28: 7rem;
+  --primitive-radius-none: 0;
+  --primitive-radius-sm: 2px;
+  --primitive-duration-fast: 150ms;
+  --primitive-duration-slow: 400ms;
+}
+
+/* === SEMANTIC === */
+:root {
+  --sys-color-bg: #FFFFFF;
+  --sys-color-surface: #F1EFEA;
+  --sys-color-text: #18181A;
+  --sys-color-text-muted: #5C5852;
+  --sys-color-text-inverse: #FFFFFF;
+  --sys-color-border: #DAD6CD;
+  --sys-color-border-strong: #18181A;
+  --sys-color-brand: #222224;
+  --sys-color-brand-deep: #18181A;
+  --sys-color-brand-highlight: #2E2E31;
+  --sys-color-action: #D4A12A;
+  --sys-color-action-hover: #E2B84F;
+  --sys-color-on-action: #18181A;
+  --sys-color-inverse: #18181A;
+  --sys-color-focus: #18181A;
+  --sys-color-focus-on-dark: #D4A12A;
+  --sys-color-error: #B42318;
+  --sys-color-surface-raised: #F8F7F3;
+  --sys-font-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --sys-font-body: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --type-sm: 0.875rem;
+  --type-body: 1.125rem;
+  --type-lead: 1.3125rem;
+  --type-h3: 1.5rem;
+  --type-h2: clamp(2.25rem, 4vw, 3rem);
+  --type-h1: clamp(2.75rem, 6vw, 4.5rem);
+  --type-hero: clamp(3rem, 9vw, 6rem);
+  --radius-control: 2px;
+  --radius-media: 0;
+  --motion-fast: 150ms;
+  --motion-slow: 400ms;
+  --layout-container: 76rem;
+  --layout-gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --layout-section: clamp(4rem, 9vw, 7rem);
+}
+
+/* === COMPONENTS === */
+:root {
+  --button-primary-bg: #D4A12A;
+  --button-primary-bg-hover: #E2B84F;
+  --button-primary-fg: #18181A;
+  --button-min-height: 3.25rem;
+  --button-radius: 2px;
+  --hero-bg: #222224;
+  --hero-batten: #18181A;
+  --hero-batten-highlight: #2E2E31;
+  --hero-board-width: 7.5rem;
+  --hero-fg: #FFFFFF;
+  --hero-old-bg: #F8F7F3;
+  --hero-old-line: #DAD6CD;
+  --hero-old-fg: #18181A;
+  --hero-seam: #D4A12A;
+  --field-border: #5C5852;
+  --field-border-focus: #18181A;
+  --field-focus-ring: #D4A12A;
+  --field-min-height: 3.25rem;
+  --cta-banner-bg: #18181A;
+  --cta-banner-fg: #FFFFFF;
+  --footer-bg: #18181A;
+  --page-header-bg: #FFFFFF;
+  --page-header-rule: #222224;
+  --header-height: 4.75rem;
+  --header-height-wide: 5.5rem;
+  --header-overlay-fg: #FFFFFF;
+}

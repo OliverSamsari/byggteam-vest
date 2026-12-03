@@ -1,0 +1,42 @@
+---
+// Stjerner og antall omtaler på Google og Facebook, med lenke dit.
+// Tallene og eventuelle sitater ligger i src/data/site.ts (omtaler).
+import { omtaler } from '../data/site';
+
+const { kilder, sitater } = omtaler;
+const tall = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const stjerne = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
+---
+
+{kilder.length > 0 && (
+  <section class="section reviews" aria-labelledby="omtaler-tittel">
+    <div class="container reviews-inner">
+      <h2 id="omtaler-tittel">Hva kundene sier</h2>
+      <ul class="review-sources">
+        {kilder.map((k) => (
+          <li>
+            <a class="review-source" href={k.url} rel="noopener">
+              <span class="review-score">{tall.format(k.snitt)}</span>
+              <span class="review-stars" role="img" aria-label={`${tall.format(k.snitt)} av 5 stjerner`}>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class:list={{ tom: i >= Math.round(k.snitt) }}><path d={stjerne} /></svg>
+                ))}
+              </span>
+              <span class="review-count">{k.antall} omtaler på {k.navn}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {sitater.length > 0 && (
+        <ul class="review-quotes">
+          {sitater.map((s) => (
+            <li>
+              <blockquote><p>{s.tekst}</p></blockquote>
+              <p class="review-by">{s.navn}, på {s.kilde}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+)}

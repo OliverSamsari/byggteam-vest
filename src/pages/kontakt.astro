@@ -1,0 +1,93 @@
+---
+import Icon from '../components/Icon.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CallbackCard from '../components/CallbackCard.astro';
+import AnsattKort from '../components/AnsattKort.astro';
+import { site } from '../data/site';
+import { ansatte } from '../data/ansatte';
+
+// Eksempelpersoner skjules når site.kunGodkjentInnhold slås på
+const folk = ansatte.filter((a) => !a.eksempel || !site.kunGodkjentInnhold);
+
+// Kart fra Google Maps (innebygd uten API-nøkkel), med nål på adressen
+const { lat, lon } = site.address;
+const mapSrc = `https://www.google.com/maps?q=${lat},${lon}&z=15&hl=no&output=embed`;
+const sosiale = [
+  { navn: 'Facebook', ikon: 'facebook' as const, url: site.social.facebook },
+  { navn: 'Instagram', ikon: 'instagram' as const, url: site.social.instagram },
+].filter((k) => k.url);
+---
+
+<BaseLayout
+  title="Kontakt"
+  description={`Ring ${site.shortName} på ${site.phone} eller send e-post til ${site.email}. Vi holder til i ${site.address.street}, ${site.address.postalCode} ${site.address.city}.`}
+>
+  <PageHeader title="Kontakt" lead={`Vi holder til i ${site.address.note} på Frekhaug.`} />
+
+  <section class="section">
+    <div class="container two-col-even">
+      <div class="doors doors-stacked">
+        <div class="door">
+          <h2><a href="/befaring">Skal du bygge noe?</a></h2>
+          <p>Fortell kort om jobben, så tar vi kontakt for å avtale befaring.</p>
+          <span class="service-more" aria-hidden="true">Be om befaring</span>
+        </div>
+        <div class="door">
+          <h2><a href="/jobb">Vil du jobbe hos oss?</a></h2>
+          <p>Tømrer eller lærling: send noen linjer, så tar vi en prat.</p>
+          <span class="service-more" aria-hidden="true">Jobb hos oss</span>
+        </div>
+      </div>
+      <div class="kontakt-side">
+        <CallbackCard title="Ring eller skriv" />
+        {sosiale.length > 0 && (
+          <aside class="sosial-boks" aria-labelledby="sosial-tittel">
+            <h2 id="sosial-tittel">Følg oss</h2>
+            <p>Vi legger ut bilder fra jobbene våre.</p>
+            <ul>
+              {sosiale.map((k) => (
+                <li>
+                  <a href={k.url} rel="noopener"><Icon name={k.ikon} />{k.navn}</a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {folk.length > 0 && (
+    <section class="section section-alt" id="ansatte" aria-labelledby="ansatte-tittel">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="ansatte-tittel">Ansatte</h2>
+        </div>
+        <ul class="people people-ansatte">
+          {folk.map((a) => <AnsattKort ansatt={a} />)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="map" aria-labelledby="kart-tittel">
+    <div class="container map-head">
+      <h2 id="kart-tittel">Finn fram til oss</h2>
+      <p>
+        {site.address.street}, {site.address.postalCode} {site.address.city}. {site.address.note}.
+      </p>
+      <div class="cta-actions">
+        <a href={site.address.directionsUrl} class="btn btn-primary" rel="noopener">Veibeskrivelse</a>
+        <a href={site.address.mapUrl} class="btn btn-secondary" rel="noopener">Åpne i Google Maps</a>
+      </div>
+    </div>
+    <iframe
+      class="map-frame"
+      src={mapSrc}
+      title={`Kart som viser ${site.address.street} på Frekhaug`}
+      loading="lazy"
+      referrerpolicy="no-referrer"
+    ></iframe>
+  </section>
+</BaseLayout>

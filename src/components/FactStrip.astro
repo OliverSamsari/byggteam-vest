@@ -1,0 +1,18 @@
+---
+// Fakta om prosjektet som en stille liste. Bare felt som faktisk har innhold vises.
+interface Props {
+  facts: { label: string; value?: string | number | null }[];
+}
+const facts = Astro.props.facts.filter((f) => f.value !== undefined && f.value !== null && f.value !== '');
+---
+
+{facts.length > 0 && (
+  <dl class="fact-list">
+    {facts.map((f) => (
+      <div>
+        <dt>{f.label}</dt>
+        <dd>{f.value}</dd>
+      </div>
+    ))}
+  </dl>
+)}

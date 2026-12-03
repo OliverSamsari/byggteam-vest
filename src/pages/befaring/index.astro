@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import BefaringForm from '../../components/BefaringForm.astro';
+import CallbackCard from '../../components/CallbackCard.astro';
+import { site } from '../../data/site';
+
+const etterpaa = [
+  { title: 'Vi ringer deg', text: 'Vi leser det du har skrevet og avtaler en tid som passer.' },
+  { title: 'Vi kommer på befaring', text: 'Vi ser på jobben sammen med deg og tar de målene vi trenger.' },
+  { title: 'Du får et skriftlig tilbud', text: 'Tilbudet sier hva som er med, og hva det koster.' },
+];
+---
+
+<BaseLayout
+  title="Be om befaring"
+  description={`Fortell kort om jobben, så tar ${site.shortName} kontakt for å avtale befaring. Vi jobber i ${site.serviceArea}.`}
+>
+  <PageHeader
+    title="Be om befaring"
+    lead="Fortell kort om jobben. Det tar et par minutter, og du kan legge ved bilder hvis du vil."
+  />
+
+  <section class="section">
+    <div class="container two-col-even">
+      <BefaringForm />
+      <CallbackCard text="Noen ting er enklere å forklare på telefon." />
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="etterpaa-tittel">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="etterpaa-tittel">Dette skjer etterpå</h2>
+      </div>
+      <ol class="steps steps-3">
+        {etterpaa.map((s) => (
+          <li>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>

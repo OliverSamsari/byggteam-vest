@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import { typeInfo } from '../data/taxonomy';
+import { stedslinje, prosjektbildeSizes, type Prosjekt } from '../lib/innhold';
+interface Props {
+  project: Prosjekt;
+  large?: boolean;
+  heading?: 'h2' | 'h3';
+}
+const { project, large = false, heading: Heading = 'h3' } = Astro.props;
+const { title, type, year, cover, coverAlt } = project.data;
+const meta = [typeInfo[type].navn, stedslinje(project), year].filter(Boolean).join(', ');
+---
+
+<article class="project-card" data-type={type} data-forhent={cover ? prosjektbildeSizes : undefined}>
+  <div class="project-media" style={`view-transition-name: p-${project.id}; view-transition-class: prosjektbilde`}>
+    {cover && (
+      <Image
+        src={cover}
+        alt={coverAlt ?? ''}
+        widths={[400, 800, 1200]}
+        sizes={large ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw'}
+      />
+    )}
+  </div>
+  <p class="project-meta">{meta}</p>
+  <Heading class="project-title"><a href={`/prosjekter/${project.id}`}>{title}</a></Heading>
+</article>

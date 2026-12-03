@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+import { site, nav, phoneHref, emailHref, godkjenninger } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <img class="footer-logo" src="/logo/byggteam-vest-hvit-uten-url-160.webp" alt="Byggteam Vest AS" width="375" height="160" loading="lazy" />
+      <p>{site.tagline}. Vi jobber i {site.serviceArea}.</p>
+      <div class="footer-badges">
+        <p class="footer-heading">Godkjenninger</p>
+        <ul>
+          {godkjenninger.map((g) => (
+            <li>
+              <a href={g.url} rel="noopener" title={`${g.tittel} – se oppføringen hos ${g.kilde}`}>
+                <img src={g.ikon.mork} alt={`${g.tittel}. Se oppføringen hos ${g.kilde}`} width={g.ikon.width} height={g.ikon.height} loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <p class="footer-heading">Kontakt</p>
+      <address>
+        <a href={phoneHref}>{site.phone}</a><br />
+        <a href={emailHref}>{site.email}</a><br />
+        {site.address.street}<br />
+        {site.address.postalCode} {site.address.city}
+      </address>
+      {site.openingHours && <p>{site.openingHours}</p>}
+      {site.social.facebook && (
+        <p>
+          <a class="footer-sosial" href={site.social.facebook} rel="noopener"><Icon name="facebook" />Følg oss på Facebook</a>
+        </p>
+      )}
+    </div>
+
+    <nav aria-label="Bunnmeny">
+      <p class="footer-heading">Sider</p>
+      <ul>
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        <li><a href="/befaring">Be om befaring</a></li>
+        <li><a href="/jobb/laerling">Lærling</a></li>
+        <li><a href="/personvern">Personvern</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <p>© {year} {site.name}. Org.nr. {site.orgNr}</p>
+    <p class="footer-credit">
+      Levert av
+      <a href="https://samsari.no" rel="noopener"><img src="/levert-av/samsari.svg" alt="Samsari" width="791" height="147" loading="lazy" /></a>
+    </p>
+  </div>
+</footer>

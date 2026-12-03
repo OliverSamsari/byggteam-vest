@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Faq from '../../components/Faq.astro';
+import JobForm from '../../components/JobForm.astro';
+import CallbackCard from '../../components/CallbackCard.astro';
+import { dagligLeder } from '../../data/ansatte';
+import { Image } from 'astro:assets';
+import jonas from '../../assets/bilder/svenneprove-jonas.jpg';
+import { site, godkjenninger } from '../../data/site';
+
+const laerebedrift = godkjenninger.find((g) => g.tittel === 'Godkjent lærebedrift');
+
+const faq = [
+  {
+    q: 'Hvordan blir jeg lærling hos dere?',
+    a: 'Ta kontakt med oss direkte, med skjemaet nederst eller på telefon. Du må også registrere søknaden om læreplass på vigo.no innen 1. mars, selv om du har en avtale med oss. Opplæringskontoret for Nordhordland følger deg opp i læretiden.',
+  },
+  {
+    q: 'Hvilken skole må jeg ha gått?',
+    a: 'Det vanlige løpet er Vg1 bygg- og anleggsteknikk og Vg2 tømrer, og deretter to år i lære. Har du en annen bakgrunn, finnes det andre veier til svennebrevet. Ta kontakt, så finner vi ut av det.',
+  },
+  {
+    q: 'Får jeg lønn?',
+    a: 'Ja. Lærlinger får lønn fra første dag, og lønnen øker gjennom læretiden.',
+  },
+  {
+    q: 'Hva får jeg jobbe med?',
+    a: 'Det samme som resten av oss: nybygg, tilbygg, tak, rehabilitering og restaurering. En av lærlingene våre startet læretiden med rehabilitering av en eldre bolig.',
+  },
+  {
+    q: 'Hva skjer når læretiden er over?',
+    a: 'Da går du opp til svenneprøven. Består du, får du svennebrev og er tømrer.',
+  },
+];
+---
+
+<BaseLayout
+  title="Lærling i tømrerfaget"
+  description={`${site.shortName} på Frekhaug er godkjent lærebedrift i tømrerfaget og har ${site.tall.laerlinger} lærlinger. Slik søker du læreplass.`}
+>
+  <PageHeader
+    title="Lærling hos Byggteam Vest"
+    lead={`Vi er godkjent lærebedrift i tømrerfaget og har ${site.tall.laerlinger} lærlinger. Hos oss lærer du faget på ekte jobber, fra nye hus til gamle kirker.`}
+    crumbs={[{ label: 'Jobb hos oss', href: '/jobb' }]}
+  >
+    <a href="#soknad" class="btn btn-primary">Si fra at du er interessert</a>
+  </PageHeader>
+
+  <section class="section" aria-labelledby="svenn-tittel">
+    <div class="container two-col">
+      <div>
+        <h2 id="svenn-tittel">Fra lærling til svenn</h2>
+        <figure class="svenn-bilde">
+          <Image
+            src={jonas}
+            alt="Jonas står smilende i døråpningen på et nytt hus, i arbeidsbukser og hvit t-skjorte"
+            widths={[360, 720]}
+            sizes="(min-width: 64rem) 22rem, 100vw"
+          />
+          <figcaption>Jonas besto svenneprøven.</figcaption>
+        </figure>
+      </div>
+      <div class="prose">
+        <p>
+          Flere av lærlingene våre har bestått svenneprøven hos oss. Jonas er en av dem. Det er kjekt å følge
+          noen fra første dag på byggeplassen til de står med svennebrevet i hånden.
+        </p>
+        <p>
+          Vi jobber med mye forskjellig, og det får du også: nye hus, tak, gamle bygg og verksted.
+        </p>
+        {laerebedrift && (
+          <p>
+            <a href={laerebedrift.url} rel="noopener">Se oss i registeret over lærebedrifter hos {laerebedrift.kilde}</a>
+          </p>
+          <a href={laerebedrift.url} rel="noopener" class="badge-link">
+            <img
+              src={laerebedrift.ikon.lys}
+              alt=""
+              width={laerebedrift.ikon.width}
+              height={laerebedrift.ikon.height}
+              loading="lazy"
+            />
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="faq-tittel">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="faq-tittel">Spørsmål vi ofte får</h2>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two-col-even">
+      <JobForm valgt="laerling" />
+      <CallbackCard kontakt="jobb" person={dagligLeder} title="Heller ta en prat?" text="Foreldre og rådgivere er også velkomne til å ringe." />
+    </div>
+  </section>
+</BaseLayout>

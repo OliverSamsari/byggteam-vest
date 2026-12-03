@@ -1,0 +1,23 @@
+---
+// Tjenestene som rader med bilde. Bildet står dempet i sepia og får fargene tilbake ved hover.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  services: CollectionEntry<'tjenester'>[];
+}
+const { services } = Astro.props;
+---
+
+<ul class="service-list">
+  {services.map((s) => (
+    <li class="service-row">
+      {s.data.cover && (
+        <div class="service-thumb">
+          <Image src={s.data.cover} alt="" widths={[240, 480]} sizes="(min-width: 48rem) 12rem, 6rem" style={s.data.coverFokus ? `object-position: ${s.data.coverFokus}` : undefined} />
+        </div>
+      )}
+      <h3><a href={`/tjenester/${s.id}`}>{s.data.title}</a></h3>
+      <p>{s.data.summary}</p>
+    </li>
+  ))}
+</ul>

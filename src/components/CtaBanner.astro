@@ -1,0 +1,33 @@
+---
+// Avslutningen på de fleste sidene: mørk flate over stillaset med Byggteam-banneret.
+import { Image } from 'astro:assets';
+import { site, phoneHref } from '../data/site';
+import Icon from './Icon.astro';
+import bakgrunn from '../content/tjenester/bilder/tak-stillas.jpg';
+interface Props {
+  title?: string;
+  text?: string;
+  /** Forhåndsvelger arbeidstype i befaringsskjemaet */
+  type?: string;
+}
+const {
+  title = 'Har du et prosjekt på gang?',
+  text,
+  type,
+} = Astro.props;
+const href = type ? `/befaring?type=${type}` : '/befaring';
+---
+
+<section class="cta-banner">
+  <Image class="cta-banner-bg" src={bakgrunn} alt="" widths={[800, 1400, 2000]} sizes="100vw" />
+  <div class="container cta-banner-inner">
+    <div>
+      <h2>{title}</h2>
+      {text && <p>{text}</p>}
+    </div>
+    <div class="cta-actions">
+      <a href={href} class="btn btn-primary">Be om befaring</a>
+      <a href={phoneHref} class="btn btn-secondary"><Icon name="phone" />{site.phone}</a>
+    </div>
+  </div>
+</section>

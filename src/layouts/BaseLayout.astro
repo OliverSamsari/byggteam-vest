@@ -1,0 +1,130 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, godkjenninger } from '../data/site';
+// LCP-fonten (hero-overskriften) forhåndslastes, så den ikke venter på at CSS-en er lest
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  /** Ekstra strukturert data for siden (f.eks. JobPosting) */
+  schema?: Record<string, unknown>[];
+  /** Headeren ligger gjennomsiktig over en fullskjerms hero (forsiden) */
+  overlayHeader?: boolean;
+}
+
+const { title, description = site.description, image, imageAlt, noindex = false, schema = [], overlayHeader = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.shortName}` : `${site.name} – ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
+const ogImage = new URL(image ?? '/og/byggteam-vest-og.png', Astro.site ?? site.url);
+
+const localBusiness = {
+  '@context': 'https://schema.org',
+  '@type': 'GeneralContractor',
+  '@id': `${site.url}/#firma`,
+  name: site.name,
+  description: site.description,
+  url: site.url,
+  logo: `${site.url}/logo/byggteam-vest-gra-uten-url.png`,
+  image: `${site.url}/og/byggteam-vest-og.png`,
+  telephone: `+47${site.phone.replace(/\s/g, '')}`,
+  email: site.email,
+  foundingDate: String(site.founded),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    postalCode: site.address.postalCode,
+    addressLocality: site.address.city,
+    addressRegion: 'Vestland',
+    addressCountry: 'NO',
+  },
+  areaServed: ['Alver', 'Nordhordland', 'Bergen'],
+  sameAs: [site.social.facebook, ...godkjenninger.map((g) => g.url)].filter(Boolean),
+};
+---
+
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="nb_NO" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt ?? `${site.name} – vi bygger nytt og tar vare på det gamle`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {/* Myk overgang mellom sidene. Prosjektbildet glir fra kortet til prosjektsiden (navnet settes i malene). */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+        ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: ease; }
+        ::view-transition-group(.prosjektbilde) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); overflow: clip; }
+        /* Begge bildene fyller rammen mens den endrer form, så ingenting strekkes */
+        ::view-transition-old(.prosjektbilde), ::view-transition-new(.prosjektbilde) {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          animation-duration: 0.5s;
+          animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+        }
+      }
+    </style>
+    {/* Sidene lastes i bakgrunnen når man holder over en lenke, så bildene er klare når overgangen starter */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] })} />
+    <slot name="head" />
+    {/* Peker noen på et prosjektkort, hentes hovedbildet i den størrelsen prosjektsiden bruker.
+        Da ligger det klart i nettleseren når overgangen starter, også der forhåndslasting ikke støttes. */}
+    <script is:inline>
+      (() => {
+        const hentet = new WeakMap();
+        const hent = (e) => {
+          const kort = e.target instanceof Element && e.target.closest('[data-forhent]');
+          if (!kort || hentet.has(kort)) return;
+          const kilde = kort.querySelector('img[srcset]');
+          if (!kilde) return;
+          const bilde = new Image();
+          bilde.sizes = kort.dataset.forhent;
+          bilde.srcset = kilde.srcset;
+          hentet.set(kort, bilde);
+          bilde.decode().catch(() => {});
+        };
+        for (const type of ['pointerover', 'focusin', 'touchstart']) {
+          document.addEventListener(type, hent, { passive: true });
+        }
+      })();
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
+    {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <a href="#innhold" class="skip-link">Hopp til innhold</a>
+    <Header overlay={overlayHeader} />
+    <main id="innhold">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

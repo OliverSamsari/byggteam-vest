@@ -1,0 +1,184 @@
+---
+// Forsidens hero: ett bilde over hele skjermen om gangen, med god luft rundt teksten.
+// Bildene veksler rolig mellom det nye, det gamle og håndverket. Veksler ikke av seg selv
+// når besøkeren har bedt om mindre bevegelse, og kan stoppes med knappen.
+// Innholdet i slotten (ingress og knapper) kommer under overskriften.
+// Helt nederst står omtalene og godkjenningene, hentet fra src/data/site.ts.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { godkjenninger, omtaler } from '../data/site';
+
+export interface HeroBilde {
+  /** Kort merkelapp i raden nederst: «Nytt», «Gammelt» … */
+  etikett: string;
+  /** Hva bildet viser. Blir lenketeksten nederst til høyre. */
+  tittel: string;
+  href: string;
+  image: ImageMetadata;
+  alt: string;
+  /** object-position, f.eks. «50% 30%» */
+  fokus?: string;
+}
+interface Props {
+  bilder: HeroBilde[];
+}
+const { bilder } = Astro.props;
+const tall = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const stjerne = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
+---
+
+<section class="hero" data-hero>
+  <div class="hero-media">
+    {bilder.map((b, i) => (
+      <Image
+        class:list={['hero-slide', { 'is-active': i === 0 }]}
+        src={b.image}
+        alt={b.alt}
+        widths={[640, 960, 1280, 1800]}
+        sizes="100vw"
+        loading={i === 0 ? 'eager' : 'lazy'}
+        fetchpriority={i === 0 ? 'high' : 'low'}
+        style={b.fokus ? `object-position: ${b.fokus}` : undefined}
+      />
+    ))}
+  </div>
+
+  <div class="container hero-content">
+    <h1 class="hero-title">Bygget for dem<br />som kommer etter oss.</h1>
+    <div class="hero-body">
+      <slot />
+    </div>
+  </div>
+
+  <div class="container hero-index">
+    <ul>
+      {bilder.map((b, i) => (
+        <li class:list={{ 'is-active': i === 0 }}>
+          <button type="button" class="hero-tab" aria-pressed={i === 0 ? 'true' : 'false'}>{b.etikett}</button>
+        </li>
+      ))}
+    </ul>
+    <p class="hero-caption">
+      {bilder.map((b, i) => <a class:list={{ 'is-active': i === 0 }} href={b.href}>{b.tittel}</a>)}
+    </p>
+    {bilder.length > 1 && (
+      <button type="button" class="hero-pause" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ikon-pause" d="M8 5v14M16 5v14" /><path class="ikon-spill" d="M8 5l11 7-11 7z" /></svg>
+        <span class="sr-only">Stopp bildevekslingen</span>
+      </button>
+    )}
+  </div>
+
+  <div class="container">
+    <div class="hero-trust">
+      <ul class="hero-reviews">
+        {omtaler.kilder.map((k) => (
+          <li>
+            <a href={k.url} rel="noopener">
+              <span class="hero-stars" role="img" aria-label={`${tall.format(k.snitt)} av 5 stjerner`}>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class:list={{ tom: i >= Math.round(k.snitt) }}><path d={stjerne} /></svg>
+                ))}
+              </span>
+              <span class="hero-reviews-tekst">{tall.format(k.snitt)} på {k.navn}</span>
+              <span class="hero-reviews-antall">{k.antall} omtaler</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <ul class="hero-badges" aria-label="Godkjenninger">
+        {godkjenninger.map((g) => (
+          <li>
+            <a href={g.url} rel="noopener" title={`${g.tittel} – se oppføringen hos ${g.kilde}`}>
+              <img src={g.ikon.mork} alt={g.tittel} width={g.ikon.width} height={g.ikon.height} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Pause fryser alt: zoomen, streken under merkelappen og tiden som er igjen.
+  // Start igjen fortsetter derfra. Å velge et bilde selv starter det bildet på nytt.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const bilder = [...hero.querySelectorAll('.hero-slide')];
+    const punkter = [...hero.querySelectorAll<HTMLElement>('.hero-index li')];
+    const knapper = [...hero.querySelectorAll<HTMLButtonElement>('.hero-tab')];
+    const lenker = [...hero.querySelectorAll('.hero-caption a')];
+    const pause = hero.querySelector<HTMLButtonElement>('.hero-pause');
+    const VARIGHET = 7000; // samme som hero-fyll i global.css
+    let aktiv = 0;
+    let timer: number | undefined;
+    let startet = 0; // når nedtellingen sist ble satt i gang
+    let igjen = VARIGHET; // tid igjen på bildet som står
+    let spiller = false;
+    let stoppet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const vis = (i: number) => {
+      const forrige = aktiv;
+      aktiv = i;
+      igjen = VARIGHET;
+      if (i !== forrige) {
+        // Det forrige bildet blir liggende under (is-prev) mens det nye toner inn over det.
+        bilder.forEach((b, n) => {
+          b.classList.remove('is-prev');
+          if (n !== forrige) b.classList.remove('is-active');
+        });
+        bilder[forrige].classList.replace('is-active', 'is-prev');
+        void (bilder[i] as HTMLElement).offsetWidth; // start toningen og bevegelsen fra begynnelsen
+        bilder[i].classList.add('is-active');
+        // gjør neste bilde klart, så det ikke hakker når det skal inn
+        (bilder[(i + 1) % bilder.length] as HTMLImageElement).decode?.().catch(() => {});
+      }
+      punkter.forEach((p, n) => p.classList.toggle('is-active', n === i));
+      lenker.forEach((l, n) => l.classList.toggle('is-active', n === i));
+      knapper.forEach((k, n) => k.setAttribute('aria-pressed', String(n === i)));
+    };
+
+    const tell = () => {
+      window.clearTimeout(timer);
+      startet = performance.now();
+      timer = window.setTimeout(() => {
+        vis((aktiv + 1) % bilder.length);
+        tell();
+      }, igjen);
+    };
+
+    const oppdater = () => {
+      const skalSpille = !stoppet && !document.hidden;
+      if (skalSpille && !spiller) {
+        tell();
+      } else if (!skalSpille && spiller) {
+        window.clearTimeout(timer);
+        igjen = Math.max(0, igjen - (performance.now() - startet));
+      }
+      spiller = skalSpille;
+      hero.classList.toggle('is-playing', spiller);
+      if (pause) {
+        pause.setAttribute('aria-pressed', String(stoppet));
+        const tekst = pause.querySelector('.sr-only');
+        if (tekst) tekst.textContent = stoppet ? 'Start bildevekslingen' : 'Stopp bildevekslingen';
+      }
+    };
+
+    knapper.forEach((k, i) =>
+      k.addEventListener('click', () => {
+        vis(i);
+        if (spiller) tell();
+      }),
+    );
+    if (pause) {
+      pause.hidden = false;
+      pause.addEventListener('click', () => {
+        stoppet = !stoppet;
+        oppdater();
+      });
+    }
+    document.addEventListener('visibilitychange', oppdater);
+    (bilder[1] as HTMLImageElement | undefined)?.decode?.().catch(() => {});
+    oppdater();
+  }
+</script>

@@ -1,0 +1,90 @@
+---
+// Headeren følger med når man scroller opp, og glir bort når man scroller ned.
+// Med overlay={true} ligger den gjennomsiktig over heroen til man har scrollet litt.
+import { site, nav, phoneHref } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+
+<header class="site-header" data-overlay={overlay ? '' : undefined}>
+  <script is:inline>document.currentScript.parentElement.classList.add('js-klar');</script>
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <img class="logo-mork" src="/logo/byggteam-vest-gra-uten-url-160.webp" alt="Byggteam Vest AS – til forsiden" width="375" height="160" />
+      {overlay && <img class="logo-lys" src="/logo/byggteam-vest-hvit-uten-url-160.webp" alt="" width="375" height="160" />}
+    </a>
+
+    <nav aria-label="Hovedmeny">
+      <ul class="nav-list">
+        {nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <a href={phoneHref} class="btn btn-primary header-phone"><Icon name="phone" />{site.phone}</a>
+
+    <a href={phoneHref} class="header-call"><Icon name="phone" label={`Ring ${site.phone}`} /></a>
+
+    <details class="mobile-menu">
+      <summary><Icon name="menu" />Meny</summary>
+      <nav aria-label="Mobilmeny">
+        <ul>
+          {nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+        <a href="/befaring" class="btn btn-primary">Be om befaring</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header) {
+    header.classList.add('js-klar');
+    let sist = window.scrollY;
+    let venter = false;
+
+    const oppdater = () => {
+      venter = false;
+      const y = Math.max(0, window.scrollY);
+      header.classList.toggle('is-scrolled', y > 8);
+
+      // Ikke gjem headeren mens menyen er åpen eller noe i den har fokus
+      const iBruk = header.querySelector('details[open]') || header.contains(document.activeElement);
+      if (iBruk || y < header.offsetHeight) {
+        header.classList.remove('is-hidden');
+      } else if (y > sist + 6) {
+        header.classList.add('is-hidden');
+      } else if (y < sist - 6) {
+        header.classList.remove('is-hidden');
+      }
+      if (Math.abs(y - sist) > 6) sist = y;
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!venter) {
+          venter = true;
+          requestAnimationFrame(oppdater);
+        }
+      },
+      { passive: true },
+    );
+    header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+    oppdater();
+  }
+</script>

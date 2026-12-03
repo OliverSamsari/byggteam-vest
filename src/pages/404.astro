@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+---
+
+<BaseLayout title="Fant ikke siden" noindex>
+  <PageHeader title="Fant ikke siden" lead="Siden kan ha blitt flyttet eller slettet. Det meste finner du herfra.">
+    <a href="/" class="btn btn-primary">Til forsiden</a>
+  </PageHeader>
+  <section class="section">
+    <div class="container prose">
+      <ul>
+        <li><a href="/tjenester">Tjenester</a></li>
+        <li><a href="/prosjekter">Prosjekter</a></li>
+        <li><a href="/befaring">Be om befaring</a></li>
+        <li><a href="/jobb">Jobb hos oss</a></li>
+        <li><a href="/kontakt">Kontakt</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

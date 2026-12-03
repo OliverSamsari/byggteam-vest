@@ -1,0 +1,100 @@
+---
+// Kort søknadsskjema. CV er valgfritt – en telefon er nok til at vi tar kontakt.
+import { site, emailHref } from '../data/site';
+import { stillingstyper, stillingNavn, type Stillingstype } from '../data/taxonomy';
+import FileField from './FileField.astro';
+import FormNotice from './FormNotice.astro';
+
+interface Props {
+  valgt?: Stillingstype;
+}
+const { valgt } = Astro.props;
+const endpoint = site.forms.jobb.endpoint;
+const koblet = endpoint !== '';
+const takk = new URL('/jobb/takk', Astro.site ?? site.url).href;
+---
+
+<form
+  class="form"
+  id="soknad"
+  method="post"
+  action={koblet ? endpoint : `${emailHref}?subject=${encodeURIComponent('Jobb hos Byggteam Vest')}`}
+  enctype={koblet ? 'multipart/form-data' : 'text/plain'}
+  data-form="jobb"
+  data-endpoint={endpoint}
+  data-phone={site.phone}
+  data-email={site.email}
+  data-success="/jobb/takk"
+  novalidate
+>
+  {!koblet && <FormNotice vedlegg="CV kan du legge ved i e-posten hvis du vil." />}
+
+  <fieldset class="form-step">
+    <legend>Si fra at du er interessert</legend>
+    <div class="field">
+      <p class="field-label" id="stilling-label">Hva gjelder det?</p>
+      <div class="choices" role="radiogroup" aria-labelledby="stilling-label" aria-describedby="stilling-error">
+        {stillingstyper.map((t) => (
+          <label class="choice">
+            <input type="radio" name="Gjelder" value={stillingNavn[t]} data-type={t} checked={t === valgt} required />
+            {stillingNavn[t]}
+          </label>
+        ))}
+      </div>
+      <p class="field-error" id="stilling-error" role="alert"></p>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="navn">Navn</label>
+        <input id="navn" name="Navn" type="text" autocomplete="name" required aria-describedby="navn-error" />
+        <p class="field-error" id="navn-error" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="telefon">Telefon</label>
+        <input id="telefon" name="Telefon" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="telefon-error" />
+        <p class="field-error" id="telefon-error" role="alert"></p>
+      </div>
+    </div>
+    <div class="field">
+      <label for="epost">E-post <span class="optional">(valgfritt)</span></label>
+      <input id="epost" name="E-post" type="email" autocomplete="email" aria-describedby="epost-error" />
+      <p class="field-error" id="epost-error" role="alert"></p>
+    </div>
+    <div class="field">
+      <label for="melding">Litt om deg <span class="optional">(valgfritt)</span></label>
+      <p class="field-hint" id="melding-hint">Hva har du jobbet med, eller hvilken skole går du på? Maks 300 tegn.</p>
+      <textarea id="melding" name="Om meg" rows="4" maxlength="300" aria-describedby="melding-hint melding-count"></textarea>
+      <p class="field-count" id="melding-count" data-count-for="melding"></p>
+    </div>
+    {koblet && (
+      <FileField
+        id="cv"
+        name="CV"
+        label="CV"
+        hint="PDF eller Word, maks 5 MB. Du kan også sende den senere."
+        accept=".pdf,.doc,.docx,application/pdf"
+        maxFiles={1}
+        maxMb={5}
+      />
+    )}
+    {koblet && (
+      <div class="hp" aria-hidden="true">
+        <label for="nettside">Ikke fyll ut dette feltet</label>
+        <input id="nettside" name="nettside" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+    )}
+    {koblet && <input type="hidden" name="_redirect" value={takk} />}
+    <p class="form-note">
+      Vi bruker opplysningene bare til å vurdere henvendelsen og svare deg. Les <a href="/personvern">personvernerklæringen</a>.
+    </p>
+    <p class="form-status" data-status role="status"></p>
+  </fieldset>
+
+  <div class="form-nav">
+    <button type="submit" class="btn btn-primary" data-submit>Send</button>
+  </div>
+</form>
+
+<script>
+  import '../scripts/skjema.ts';
+</script>

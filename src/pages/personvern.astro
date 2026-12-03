@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, emailHref, phoneHref } from '../data/site';
+---
+
+<BaseLayout title="Personvern" description={`Slik behandler ${site.name} personopplysninger som sendes inn på nettsiden.`}>
+  <PageHeader title="Personvern" lead="Kort fortalt: vi bruker opplysningene dine til å svare deg, og ikke til noe annet." />
+  <section class="section">
+    <div class="container prose">
+      <p>
+        {site.name} (org.nr. {site.orgNr}) er behandlingsansvarlig for personopplysningene som er beskrevet her.
+      </p>
+
+      <h2>Når du ber om befaring</h2>
+      <p>
+        Vi får navnet og telefonnummeret ditt, e-postadressen hvis du oppgir den, hvor bygget ligger,
+        det du skriver om jobben, og bildene du legger ved. Vi bruker dette til å kontakte deg,
+        forberede befaringen og gi deg et tilbud.
+      </p>
+
+      <h2>Når du tar kontakt om jobb</h2>
+      <p>
+        Vi får navn, telefonnummer, e-postadresse og det du skriver om deg selv, og CV hvis du legger den ved.
+        Vi bruker dette bare til å vurdere henvendelsen og svare deg.
+      </p>
+
+      <h2>Hvor lenge vi lagrer</h2>
+      <p>
+        Vi lagrer ikke opplysningene lenger enn vi trenger dem. Blir det ingen avtale eller ansettelse,
+        sletter vi henvendelsen. Blir du kunde, lagrer vi det som hører til oppdraget så lenge loven krever.
+      </p>
+
+      <h2>Informasjonskapsler og sporing</h2>
+      <p>
+        Vi setter ingen egne informasjonskapsler til sporing eller reklame, og vi deler ikke opplysninger
+        med annonsenettverk. Skrifttypene ligger på vår egen server.
+      </p>
+      <p>
+        Kartet på kontaktsiden hentes fra Google Maps. Når kartet lastes, får Google IP-adressen din og kan
+        sette informasjonskapsler. Det gjelder bare kontaktsiden. Les mer i{' '}
+        <a href="https://policies.google.com/privacy?hl=no" rel="noopener">Googles personvernerklæring</a>.
+      </p>
+
+      <h2>Bilder av prosjekter</h2>
+      <p>
+        Vi viser bare prosjekter der eieren har sagt ja. Er det et bilde av huset ditt her som du vil ha
+        fjernet, så si fra, og vi tar det ned.
+      </p>
+
+      <h2>Rettighetene dine</h2>
+      <p>
+        Du kan be om innsyn i, retting av eller sletting av opplysningene vi har om deg. Send en e-post til{' '}
+        <a href={emailHref}>{site.email}</a> eller ring <a href={phoneHref}>{site.phone}</a>. Mener du at vi
+        behandler opplysningene dine feil, kan du klage til{' '}
+        <a href="https://www.datatilsynet.no" rel="noopener">Datatilsynet</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

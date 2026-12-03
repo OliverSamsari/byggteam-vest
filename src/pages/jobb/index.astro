@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import JobForm from '../../components/JobForm.astro';
+import { Image } from 'astro:assets';
+import stillas from '../../assets/bilder/jobb-stillas.jpg';
+import rafting from '../../assets/bilder/blatur-rafting.jpg';
+import CallbackCard from '../../components/CallbackCard.astro';
+import { dagligLeder } from '../../data/ansatte';
+import { site } from '../../data/site';
+import { stillingNavn } from '../../data/taxonomy';
+import { hentStillinger, datoFormat } from '../../lib/innhold';
+
+const stillinger = await hentStillinger();
+
+const arbeid = [
+  'Nye eneboliger og hytter, fra bunnsvill til ferdig hus',
+  'Restaurering av kirker og verneverdige bygg',
+  'Verkstedarbeid: vinduer som repareres, glasses og kittes',
+  'Tak med skifer og takstein',
+  'Tilbygg, rehabilitering og kontorinnredning',
+];
+
+// Stillinger med publiseringsdato får JobPosting-data, slik at de kan dukke opp i Googles jobbsøk
+const schema = stillinger
+  .filter((s) => s.data.publisert)
+  .map((s) => ({
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: s.data.title,
+    description: s.data.summary,
+    datePosted: s.data.publisert!.toISOString().slice(0, 10),
+    ...(s.data.frist && { validThrough: s.data.frist.toISOString().slice(0, 10) }),
+    employmentType: 'FULL_TIME',
+    hiringOrganization: { '@type': 'Organization', name: site.name, sameAs: site.url },
+    jobLocation: {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: site.address.street,
+        postalCode: site.address.postalCode,
+        addressLocality: site.address.city,
+        addressCountry: 'NO',
+      },
+    },
+  }));
+---
+
+<BaseLayout
+  title="Jobb hos oss"
+  description={`Tømrer eller lærling? ${site.shortName} på Frekhaug har variert arbeid, fra nybygg til restaurering av kirker. Send en kort henvendelse.`}
+  schema={schema}
+>
+  <PageHeader
+    title="Bli med på laget"
+    lead={`Vi er rundt ${site.tall.ansatte} ansatte på Frekhaug. Den ene måneden bygger du en ny enebolig, den neste står du i et kirketårn.`}
+  >
+    <a href="#soknad" class="btn btn-primary">Ta kontakt om jobb</a>
+  </PageHeader>
+
+  <section class="section" aria-labelledby="arbeid-tittel">
+    <div class="container two-col">
+      <div>
+        <h2 id="arbeid-tittel">Dette får du jobbe med</h2>
+        <Image
+          src={stillas}
+          alt="En av tømrerne våre maler et kirkevindu fra stillaset"
+          class="side-image"
+          widths={[400, 800]}
+          sizes="(min-width: 64rem) 30rem, 100vw"
+        />
+      </div>
+      <ul class="checklist">
+        {arbeid.map((a) => <li>{a}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="miljo-tittel">
+    <div class="container miljo">
+      <div>
+        <h2 id="miljo-tittel">Vi finner på ting sammen</h2>
+        <p>
+          Vi er sammen utenom jobben også. Ett år dro vi på blåtur til Voss og raftet, etter en uke med regn
+          og mye vann i elva. Det ble en kjekk tur.
+        </p>
+      </div>
+      <Image
+        src={rafting}
+        alt="Gjengen i en raftingbåt midt i stryket, med hjelmer og gule årer, på blåturen til Voss"
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 64rem) 40rem, 100vw"
+      />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="stillinger-tittel">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="stillinger-tittel">Ledige stillinger</h2>
+      </div>
+      {stillinger.length > 0 ? (
+        <ul class="service-list">
+          {stillinger.map((s) => (
+            <li class="service-row">
+              <h3><a href="#soknad">{s.data.title}</a></h3>
+              <p>{s.data.summary}</p>
+              <span class="vacancy-date">
+                {stillingNavn[s.data.type]}{s.data.frist && `, frist ${datoFormat.format(s.data.frist)}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="lead">
+          Vi har ingen utlyste stillinger akkurat nå. Er du tømrer og har lyst til å jobbe hos oss, vil vi
+          likevel gjerne høre fra deg.
+        </p>
+      )}
+      <div class="doors doors-spaced">
+        <div class="door">
+          <h3><a href="/jobb/laerling">Lærling i tømrerfaget</a></h3>
+          <p>Vi er godkjent lærebedrift og har {site.tall.laerlinger} lærlinger. Les hvordan læretiden er hos oss.</p>
+          <span class="service-more" aria-hidden="true">For lærlinger, foreldre og skoler</span>
+        </div>
+        <div class="door">
+          <h3><a href="#soknad">Åpen søknad</a></h3>
+          <p>Svennebrev, eller lang erfaring uten? Send noen linjer, så tar vi en prat.</p>
+          <span class="service-more" aria-hidden="true">Til skjemaet</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container two-col-even">
+      <JobForm />
+      <CallbackCard kontakt="jobb" person={dagligLeder} title="Heller ta en prat?" text="Ring, så finner vi en tid som passer." />
+    </div>
+  </section>
+</BaseLayout>

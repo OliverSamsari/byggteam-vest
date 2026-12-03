@@ -1,0 +1,16 @@
+---
+// Vises så lenge skjemaet ikke er koblet til en mottakertjeneste (site.forms.*.endpoint er tom).
+import { site, phoneHref } from '../data/site';
+interface Props {
+  vedlegg: string;
+}
+const { vedlegg } = Astro.props;
+---
+
+<div class="form-notice">
+  <strong>Skjemaet åpner e-postprogrammet ditt</strong>
+  <p>
+    Svarene dine legges inn i en e-post til {site.email}, som du sender selv. {vedlegg}{' '}
+    Du kan også ringe <a href={phoneHref}>{site.phone}</a>.
+  </p>
+</div>

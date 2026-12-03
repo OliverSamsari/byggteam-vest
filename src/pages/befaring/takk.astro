@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { site, phoneHref } from '../../data/site';
+---
+
+<BaseLayout title="Takk for forespørselen" noindex>
+  <PageHeader title="Takk, vi har fått forespørselen din" lead="Vi leser den og ringer deg for å avtale befaring.">
+    <a href="/prosjekter" class="btn btn-primary">Se prosjekter mens du venter</a>
+  </PageHeader>
+  <section class="section">
+    <div class="container prose">
+      <p>Haster det, eller har du glemt noe? Ring <a href={phoneHref}>{site.phone}</a>.</p>
+    </div>
+  </section>
+</BaseLayout>

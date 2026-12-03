@@ -1,0 +1,32 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  hint: string;
+  accept: string;
+  multiple?: boolean;
+  maxFiles: number;
+  maxMb: number;
+  maxTotalMb?: number;
+}
+const { id, name, label, hint, accept, multiple = false, maxFiles, maxMb, maxTotalMb } = Astro.props;
+---
+
+<div class="field file-field">
+  <label for={id}>{label} <span class="optional">(valgfritt)</span></label>
+  <p class="field-hint" id={`${id}-hint`}>{hint}</p>
+  <input
+    id={id}
+    name={name}
+    type="file"
+    accept={accept}
+    multiple={multiple}
+    aria-describedby={`${id}-hint ${id}-error`}
+    data-max-files={maxFiles}
+    data-max-mb={maxMb}
+    data-max-total-mb={maxTotalMb}
+  />
+  <ul class="file-list" data-file-list={id}></ul>
+  <p class="field-error" id={`${id}-error`} role="alert"></p>
+</div>

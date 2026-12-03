@@ -1,0 +1,52 @@
+---
+// Filterknapper for prosjektoversikten. Uten JavaScript er knappene skjult og alle prosjekter vises.
+import { typeInfo, type Prosjekttype } from '../data/taxonomy';
+interface Props {
+  types: Prosjekttype[];
+  total: number;
+}
+const { types, total } = Astro.props;
+---
+
+<div class="filter" data-filter hidden>
+  <button type="button" data-type="" aria-pressed="true">Alle</button>
+  {types.map((t) => <button type="button" data-type={t} aria-pressed="false">{typeInfo[t].flertall}</button>)}
+</div>
+<p class="filter-count" data-filter-count aria-live="polite" hidden>Viser alle {total} prosjekter</p>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filter]');
+  const count = document.querySelector<HTMLElement>('[data-filter-count]');
+  const cards = [...document.querySelectorAll<HTMLElement>('.grid-projects [data-type]')];
+
+  if (bar && count && cards.length) {
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    bar.hidden = false;
+    count.hidden = false;
+
+    const apply = (type: string, push = true) => {
+      let shown = 0;
+      for (const card of cards) {
+        const match = !type || card.dataset.type === type;
+        card.hidden = !match;
+        if (match) shown++;
+      }
+      for (const b of buttons) b.setAttribute('aria-pressed', String((b.dataset.type ?? '') === type));
+      const name = buttons.find((b) => b.dataset.type === type)?.textContent?.toLowerCase();
+      count.textContent = type
+        ? `Viser ${shown} ${shown === 1 ? 'prosjekt' : 'prosjekter'} innen ${name}`
+        : `Viser alle ${shown} prosjekter`;
+      if (push) {
+        const url = new URL(location.href);
+        if (type) url.searchParams.set('type', type);
+        else url.searchParams.delete('type');
+        history.replaceState(null, '', url);
+      }
+    };
+
+    for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.type ?? ''));
+
+    const start = new URLSearchParams(location.search).get('type') ?? '';
+    if (start && buttons.some((b) => b.dataset.type === start)) apply(start, false);
+  }
+</script>

@@ -1,0 +1,27 @@
+---
+// Hilsenen fra 1883: den lille historien fra Sæbø kyrkje, og hvorfor vi bygger som vi gjør.
+import { Image } from 'astro:assets';
+import hilsen from '../content/prosjekter/saebo-kyrkje/05-hilsen-1883.jpg';
+interface Props {
+  href?: string;
+}
+const { href } = Astro.props;
+---
+
+<div class="story">
+  <Image
+    class="story-media"
+    src={hilsen}
+    alt="Håndskrevet hilsen fra taktekkeren på et gammelt bord fra kirketaket, datert 1883"
+    widths={[480, 800, 1170]}
+    sizes="(min-width: 896px) 50vw, 100vw"
+  />
+  <div class="story-body">
+    <h2>I 1883 skrev taktekkeren en hilsen til den som kom etter ham</h2>
+    <p>
+      Vi fant den på et bord da vi jobbet på Sæbø kyrkje. Han regnet med at noen ville ta over en dag.
+      Det regner vi med også, så vi bygger for dem.
+    </p>
+    {href && <a href={href} class="text-link">Se arbeidet på Sæbø kyrkje</a>}
+  </div>
+</div>

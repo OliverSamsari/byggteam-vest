@@ -1,0 +1,12 @@
+# Videresending fra adressene på den gamle WordPress-siden (Cloudflare Pages / Netlify).
+# Hentet fra den gamle sidens sitemap desember 2026.
+/vare-tjenester    /tjenester   301
+/vare-tjenester/   /tjenester   301
+/ta-kontakt        /kontakt     301
+/ta-kontakt/       /kontakt     301
+/ledig-stilling    /jobb        301
+/ledig-stilling/   /jobb        301
+/omtaler-i-media   /om-oss      301
+/omtaler-i-media/  /om-oss      301
+/blogg             /prosjekter  301
+/blogg/            /prosjekter  301

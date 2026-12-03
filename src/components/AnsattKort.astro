@@ -1,0 +1,45 @@
+---
+// Én ansatt på kontaktsiden. Uten bilde vises et nøytralt avatar-ikon på mørk kledning til bildet kommer.
+// Telefon skrives med landskode (+47). Eksempelpersoner får telefon og e-post som ren tekst,
+// så ingen ringer et oppdiktet nummer.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Ansatt } from '../data/ansatte';
+interface Props {
+  ansatt: Ansatt;
+}
+const { navn, tittel, telefon, epost, bilde, eksempel } = Astro.props.ansatt;
+const telefonVist = telefon && `+47 ${telefon}`;
+const telefonLenke = telefon && `tel:+47${telefon.replace(/\s/g, '')}`;
+---
+
+<li class="person ansatt">
+  <div class="person-media">
+    {bilde ? (
+      <Image src={bilde} alt={`${navn}, ${tittel.toLowerCase()}`} widths={[300, 600]} sizes="(min-width: 1024px) 25vw, 50vw" />
+    ) : (
+      <svg class="person-plassholder kledning-mork" viewBox="0 0 100 125" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <circle cx="50" cy="52" r="18" />
+        <path d="M14 125c0-26 16-42 36-42s36 16 36 42z" />
+      </svg>
+    )}
+  </div>
+  <h3>{navn}</h3>
+  <p class="person-role">{tittel}</p>
+  {(telefon || epost) && (
+    <ul class="person-kontakt">
+      {telefon && (
+        <li>
+          <Icon name="phone" />
+          {eksempel ? <span>{telefonVist}</span> : <a href={telefonLenke}>{telefonVist}</a>}
+        </li>
+      )}
+      {epost && (
+        <li>
+          <Icon name="mail" />
+          {eksempel ? <span>{epost}</span> : <a href={`mailto:${epost}`}>{epost}</a>}
+        </li>
+      )}
+    </ul>
+  )}
+</li>

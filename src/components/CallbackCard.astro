@@ -1,0 +1,54 @@
+---
+// «Heller ringe?» – står ved siden av skjemaene og på kontaktsiden.
+// Med «person» vises den ansattes navn, telefon og e-post i stedet for firmaets.
+// Eksempelpersoner får telefon og e-post som ren tekst, så ingen ringer et oppdiktet nummer.
+import { site, phoneHref, emailHref, gjeldendeKapasitet } from '../data/site';
+import type { Ansatt } from '../data/ansatte';
+interface Props {
+  title?: string;
+  text?: string;
+  kontakt?: 'befaring' | 'jobb';
+  person?: Ansatt;
+}
+const { title = 'Heller ringe?', text, kontakt = 'befaring', person } = Astro.props;
+const kontaktperson = site.kontaktperson[kontakt];
+const kapasitet = kontakt === 'befaring' ? gjeldendeKapasitet() : null;
+const telefonVist = person?.telefon && `+47 ${person.telefon}`;
+const telefonLenke = person?.telefon && `tel:+47${person.telefon.replace(/\s/g, '')}`;
+---
+
+<aside class="contact-info kledning-mork" aria-label={title}>
+  <h2>{title}</h2>
+  {text && <p>{text}</p>}
+  {person ? (
+    <>
+      <p class="contact-person"><strong>{person.navn}</strong>{person.tittel}</p>
+      {telefonVist && (
+        <p>
+          {person.eksempel
+            ? <span class="contact-phone">{telefonVist}</span>
+            : <a class="contact-phone" href={telefonLenke}>{telefonVist}</a>}
+        </p>
+      )}
+      {person.epost && (
+        <p>
+          {person.eksempel
+            ? <span class="contact-epost">{person.epost}</span>
+            : <a class="contact-epost" href={`mailto:${person.epost}`}>{person.epost}</a>}
+        </p>
+      )}
+    </>
+  ) : (
+    <>
+      <p><a class="contact-phone" href={phoneHref}>{site.phone}</a></p>
+      {kontaktperson.navn && <p>Spør etter {kontaktperson.navn}{kontaktperson.rolle && `, ${kontaktperson.rolle.toLowerCase()}`}.</p>}
+      <p><a href={emailHref}>{site.email}</a></p>
+      <address>
+        {site.address.street}<br />
+        {site.address.postalCode} {site.address.city}
+      </address>
+      {site.openingHours && <p>{site.openingHours}</p>}
+    </>
+  )}
+  {kapasitet && <p>Neste ledige befaring: {kapasitet}</p>}
+</aside>

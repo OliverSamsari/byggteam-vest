@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ServiceList from '../../components/ServiceList.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { site } from '../../data/site';
+import { hentTjenester } from '../../lib/innhold';
+
+const services = await hentTjenester();
+---
+
+<BaseLayout
+  title="Tjenester"
+  description={`Nybygg, tilbygg, rehabilitering, restaurering, tak og næringsbygg. ${site.shortName} jobber i ${site.serviceArea}.`}
+>
+  <PageHeader
+    title="Tjenester"
+    lead="Fra ny enebolig til kirketårn fra 1800-tallet. Velg det som ligner mest på jobben din."
+  />
+  <section class="section">
+    <div class="container">
+      <ServiceList services={services} />
+    </div>
+  </section>
+  <CtaBanner />
+</BaseLayout>

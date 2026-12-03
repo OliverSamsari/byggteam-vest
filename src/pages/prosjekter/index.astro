@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import ProjectFilter from '../../components/ProjectFilter.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import { site } from '../../data/site';
+import { prosjekttyper } from '../../data/taxonomy';
+import { hentProsjekter } from '../../lib/innhold';
+
+const projects = await hentProsjekter();
+const types = prosjekttyper.filter((t) => projects.some((p) => p.data.type === t));
+---
+
+<BaseLayout
+  title="Prosjekter"
+  description={`Kirker, verneverdige bygg, eneboliger, tak og kontorer. Se et utvalg av det ${site.shortName} har bygget og restaurert i ${site.serviceArea}.`}
+>
+  <PageHeader
+    title="Prosjekter"
+    lead="Et utvalg av det vi har bygget, bygget på og satt i stand i Nordhordland og Bergen."
+  />
+  <section class="section">
+    <div class="container">
+      {types.length > 1 && <ProjectFilter types={types} total={projects.length} />}
+      <div class="grid-projects">
+        {projects.map((p) => <ProjectCard project={p} heading="h2" />)}
+      </div>
+    </div>
+  </section>
+  <CtaBanner />
+</BaseLayout>
